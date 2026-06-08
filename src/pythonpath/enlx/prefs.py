@@ -54,11 +54,22 @@ def read_prefs(doc) -> dict | None:
 
 
 def write_prefs(doc, prefs: dict) -> None:
+    from com.sun.star.beans.PropertyAttribute import REMOVEABLE  # UNO spelling
     container = doc.getDocumentProperties().getUserDefinedProperties()
     info = container.getPropertySetInfo()
-    for p in list(info.getProperties()):
-        if p.Name.startswith(PREF_PREFIX):
-            container.removeProperty(p.Name)
-    for name, value in encode_chunks(prefs):
-        # 0 = no attribute flags; string-typed property
-        container.addProperty(name, 0, value)
+    existing = [p.Name for p in info.getProperties()
+                if p.Name.startswith(PREF_PREFIX)]
+    new = dict(encode_chunks(prefs))
+    for name, value in new.items():
+        if info.hasPropertyByName(name):
+            container.setPropertyValue(name, value)   # overwrite in place
+        else:
+            container.addProperty(name, REMOVEABLE, value)
+    # stale chunks beyond the new count: remove, or blank if a previous
+    # version created them without the REMOVEABLE flag
+    for name in existing:
+        if name not in new:
+            try:
+                container.removeProperty(name)
+            except Exception:
+                container.setPropertyValue(name, "")
