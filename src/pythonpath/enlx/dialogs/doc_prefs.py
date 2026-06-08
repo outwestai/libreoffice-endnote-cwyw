@@ -43,38 +43,62 @@ def show(ctx, frame, prefs: dict) -> dict | None:
                 Label="Cancel", PushButtonType=2)
 
     def browse(_event):
-        path = _pick_library(ctx)
-        if path:
-            edit_lib.setText(path)
+        # listener exceptions vanish silently — surface them
+        try:
+            path = _pick_library(ctx)
+            if path:
+                edit_lib.setText(path)
+        except Exception:
+            from enlx.document import message_box
+            import traceback
+            log.error("browse failed:\n%s", traceback.format_exc())
+            message_box(ctx, frame,
+                        "Could not open the file chooser. Type or paste the "
+                        "library path into the field instead.",
+                        box_type="warningbox")
 
     btn_browse.addActionListener(ActionListener(browse))
 
-    if run_dialog(ctx, dlg) != 1:
-        return None
+    while True:
+        if run_dialog(ctx, dlg) != 1:
+            return None
+        lib_path = edit_lib.getText().strip()
+        if lib_path:
+            break
+        from enlx.document import message_box
+        message_box(ctx, frame,
+                    "Please choose your EndNote library (the .enl file, "
+                    ".enlp package, or .Data folder) — or paste its path "
+                    "into the field.", box_type="warningbox")
 
     pos = lst_style.getSelectedItemPos()
     chosen = styles[pos] if 0 <= pos < len(styles) else styles[0]
     out = dict(prefs)
-    out["libraryPath"] = edit_lib.getText().strip()
+    out["libraryPath"] = lib_path
     out["styleId"] = Path(chosen["path"]).stem
     return out
 
 
 def _pick_library(ctx) -> str | None:
     import uno
+    from com.sun.star.ui.dialogs.TemplateDescription import FILEOPEN_SIMPLE
     # OfficeFilePicker = LibreOffice's in-process dialog. The native macOS
     # NSOpenPanel (plain FilePicker service) can hang the soffice process
     # ("Open and Save Panel Service not responding"), and it also hides
-    # .enlp/.enlx packages. The office dialog has neither problem.
+    # .enlp/.enlx packages. The office dialog has neither problem, but it
+    # MUST be initialized with a template or it returns no selection.
     picker = ctx.ServiceManager.createInstanceWithContext(
         "com.sun.star.ui.dialogs.OfficeFilePicker", ctx)
+    picker.initialize((FILEOPEN_SIMPLE,))
+    picker.setTitle("Select EndNote Library")
     picker.appendFilter("EndNote libraries (*.enl;*.enlp;*.enlx)",
                         "*.enl;*.enlp;*.enlx")
     picker.appendFilter("All files (*.*)", "*.*")
+    picker.setDisplayDirectory(
+        uno.systemPathToFileUrl(str(Path("~/Documents").expanduser())))
     if picker.execute() != 1:
         return None
     files = picker.getSelectedFiles()
     if not files:
         return None
-    url = files[0]
-    return str(uno.fileUrlToSystemPath(url))
+    return str(uno.fileUrlToSystemPath(files[0]))
