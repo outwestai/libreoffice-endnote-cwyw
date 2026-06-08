@@ -9,7 +9,8 @@ from enlx.log import get_logger
 
 log = get_logger()
 
-MAX_RESULTS = 50
+MAX_RESULTS = 50          # cap when actively searching
+BROWSE_LIMIT = 2000       # cap when browsing the whole library (empty box)
 
 
 def _display(rec: dict) -> str:
@@ -77,8 +78,9 @@ def show(ctx, frame, library, initial: list[dict] | None = None
     # ---------------------------------------------------------------- logic
 
     def refresh_results(query: str):
-        state.results = state.library.search(query, limit=MAX_RESULTS) \
-            if query.strip() else []
+        # empty box -> browse the whole library; otherwise search
+        limit = MAX_RESULTS if query.strip() else BROWSE_LIMIT
+        state.results = state.library.search(query, limit=limit)
         lst_results.getModel().StringItemList = tuple(
             _display(r) for r in state.results)
 
@@ -140,6 +142,9 @@ def show(ctx, frame, library, initial: list[dict] | None = None
 
     # double-click on a result adds it
     lst_results.addActionListener(ActionListener(on_add))
+
+    # populate the results list immediately so the library is browsable
+    refresh_results("")
 
     if initial:
         guid = library.library_guid
