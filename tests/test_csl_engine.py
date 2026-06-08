@@ -239,3 +239,26 @@ class TestOutputModel:
         entry = res.bibliography[0].text
         # italic spans exist and plain text is identical through html path
         assert any(s.attrs.italic for s in entry.spans)
+
+
+class TestBibliographyOnlyCited:
+    def test_uncited_items_excluded(self):
+        proc = make_processor("apa")
+        # items dict carries an EXTRA reference that is never cited
+        items = dict(ITEMS)
+        clusters = [cluster("smith2019"), cluster("yovel2008")]
+        res = proc.process(clusters, items)
+        cited = {e.item_id for e in res.bibliography}
+        assert cited == {"smith2019", "yovel2008"}
+        assert "who2019" not in cited  # present in items, never cited
+
+    def test_removing_a_citation_drops_it(self):
+        proc = make_processor("apa")
+        # simulate a refresh after the yovel citation was deleted
+        res = proc.process([cluster("smith2019")], ITEMS)
+        assert {e.item_id for e in res.bibliography} == {"smith2019"}
+
+    def test_no_clusters_no_bibliography(self):
+        proc = make_processor("apa")
+        res = proc.process([], ITEMS)
+        assert res.bibliography == []

@@ -14,8 +14,25 @@ SRC = ROOT / "src"
 DIST = ROOT / "dist"
 
 
+REPO = "outwestai/libreoffice-endnote-cwyw"
+
+
+def _stamp_update_feed(version: str) -> None:
+    """Keep update/update.xml in sync with VERSION (version + download URL)."""
+    feed = ROOT / "update" / "update.xml"
+    if not feed.exists():
+        return
+    text = feed.read_text(encoding="utf-8")
+    text = re.sub(r'(<version value=")[^"]*(")', rf"\g<1>{version}\g<2>", text)
+    text = re.sub(
+        r'(releases/download/)v[^/]+/endnote-cwyw-[^"]+\.oxt',
+        rf"\g<1>v{version}/endnote-cwyw-{version}.oxt", text)
+    feed.write_text(text, encoding="utf-8")
+
+
 def main() -> None:
     version = (ROOT / "VERSION").read_text().strip()
+    _stamp_update_feed(version)
     DIST.mkdir(exist_ok=True)
     out = DIST / f"endnote-cwyw-{version}.oxt"
     if out.exists():

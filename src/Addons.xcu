@@ -19,6 +19,14 @@
           <prop oor:name="Context" oor:type="xs:string">
             <value>com.sun.star.text.TextDocument</value>
           </prop>
+          <node oor:name="UserDefinedImages">
+            <prop oor:name="ImageSmallURL">
+              <value>%origin%/icons/insert_citation.png</value>
+            </prop>
+            <prop oor:name="ImageBigURL">
+              <value>%origin%/icons/insert_citation_26.png</value>
+            </prop>
+          </node>
         </node>
         <node oor:name="m2" oor:op="replace">
           <prop oor:name="URL" oor:type="xs:string">
@@ -30,6 +38,14 @@
           <prop oor:name="Context" oor:type="xs:string">
             <value>com.sun.star.text.TextDocument</value>
           </prop>
+          <node oor:name="UserDefinedImages">
+            <prop oor:name="ImageSmallURL">
+              <value>%origin%/icons/edit_citation.png</value>
+            </prop>
+            <prop oor:name="ImageBigURL">
+              <value>%origin%/icons/edit_citation_26.png</value>
+            </prop>
+          </node>
         </node>
         <node oor:name="m3" oor:op="replace">
           <prop oor:name="URL" oor:type="xs:string">
@@ -41,6 +57,14 @@
           <prop oor:name="Context" oor:type="xs:string">
             <value>com.sun.star.text.TextDocument</value>
           </prop>
+          <node oor:name="UserDefinedImages">
+            <prop oor:name="ImageSmallURL">
+              <value>%origin%/icons/insert_bibliography.png</value>
+            </prop>
+            <prop oor:name="ImageBigURL">
+              <value>%origin%/icons/insert_bibliography_26.png</value>
+            </prop>
+          </node>
         </node>
         <node oor:name="m4" oor:op="replace">
           <prop oor:name="URL" oor:type="xs:string">
@@ -52,6 +76,14 @@
           <prop oor:name="Context" oor:type="xs:string">
             <value>com.sun.star.text.TextDocument</value>
           </prop>
+          <node oor:name="UserDefinedImages">
+            <prop oor:name="ImageSmallURL">
+              <value>%origin%/icons/refresh.png</value>
+            </prop>
+            <prop oor:name="ImageBigURL">
+              <value>%origin%/icons/refresh_26.png</value>
+            </prop>
+          </node>
         </node>
         <node oor:name="m5" oor:op="replace">
           <prop oor:name="URL" oor:type="xs:string">
@@ -63,6 +95,14 @@
           <prop oor:name="Context" oor:type="xs:string">
             <value>com.sun.star.text.TextDocument</value>
           </prop>
+          <node oor:name="UserDefinedImages">
+            <prop oor:name="ImageSmallURL">
+              <value>%origin%/icons/doc_prefs.png</value>
+            </prop>
+            <prop oor:name="ImageBigURL">
+              <value>%origin%/icons/doc_prefs_26.png</value>
+            </prop>
+          </node>
         </node>
         <node oor:name="m6" oor:op="replace">
           <prop oor:name="URL" oor:type="xs:string">
@@ -74,6 +114,33 @@
           <prop oor:name="Context" oor:type="xs:string">
             <value>com.sun.star.text.TextDocument</value>
           </prop>
+          <node oor:name="UserDefinedImages">
+            <prop oor:name="ImageSmallURL">
+              <value>%origin%/icons/unlink.png</value>
+            </prop>
+            <prop oor:name="ImageBigURL">
+              <value>%origin%/icons/unlink_26.png</value>
+            </prop>
+          </node>
+        </node>
+        <node oor:name="m7" oor:op="replace">
+          <prop oor:name="URL" oor:type="xs:string">
+            <value>vnd.enlx.cwyw:OpenInEndNote</value>
+          </prop>
+          <prop oor:name="Title" oor:type="xs:string">
+            <value xml:lang="en">Open in EndNote</value>
+          </prop>
+          <prop oor:name="Context" oor:type="xs:string">
+            <value>com.sun.star.text.TextDocument</value>
+          </prop>
+          <node oor:name="UserDefinedImages">
+            <prop oor:name="ImageSmallURL">
+              <value>%origin%/icons/open_endnote.png</value>
+            </prop>
+            <prop oor:name="ImageBigURL">
+              <value>%origin%/icons/open_endnote_26.png</value>
+            </prop>
+          </node>
         </node>
       </node>
     </node>
@@ -133,6 +200,14 @@
             </prop>
             <prop oor:name="Title" oor:type="xs:string">
               <value xml:lang="en">Unlink Citations (Remove Field Codes)</value>
+            </prop>
+          </node>
+          <node oor:name="m7" oor:op="replace">
+            <prop oor:name="URL" oor:type="xs:string">
+              <value>vnd.enlx.cwyw:OpenInEndNote</value>
+            </prop>
+            <prop oor:name="Title" oor:type="xs:string">
+              <value xml:lang="en">Open in EndNote (show citation)</value>
             </prop>
           </node>
         </node>

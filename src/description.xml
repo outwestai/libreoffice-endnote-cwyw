@@ -13,6 +13,9 @@
   <dependencies>
     <OpenOffice.org-minimal-version value="4.1" d:name="OpenOffice.org 4.1"/>
   </dependencies>
+  <update-information>
+    <src xlink:href="https://raw.githubusercontent.com/outwestai/libreoffice-endnote-cwyw/main/update/update.xml"/>
+  </update-information>
   <extension-description>
     <src lang="en" xlink:href="description/desc_en.txt"/>
   </extension-description>

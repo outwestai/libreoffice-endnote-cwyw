@@ -236,6 +236,44 @@ def _unlink_citations(ctx, frame):
     document.message_box(ctx, frame, f"Unlinked {n} citation(s).")
 
 
+def _record_id_from_item(item_id: str):
+    """'EN:guid:123' -> 123 (or None)."""
+    try:
+        return int(item_id.split(":")[-1])
+    except (ValueError, AttributeError):
+        return None
+
+
+def _open_in_endnote(ctx, frame):
+    doc = _get_doc(ctx, frame)
+    if doc is None:
+        return
+    p = prefs_mod.read_prefs(doc) or {}
+    lib_path = p.get("libraryPath", "")
+    from enlx.backend import applescript
+    # if the cursor is inside a citation, gather its record numbers
+    record_ids = []
+    mark = _mark_at_cursor(doc)
+    if mark is not None:
+        payload = marks.parse(mark.getName())
+        if payload:
+            for ci in payload.get("citationItems", []):
+                rid = _record_id_from_item(ci.get("id", ""))
+                if rid is not None and rid >= 0:
+                    record_ids.append(rid)
+    try:
+        if not lib_path:
+            applescript.activate()
+        elif record_ids:
+            applescript.open_and_show(lib_path, record_ids)
+        else:
+            applescript.open_library(lib_path)
+            applescript.activate()
+    except applescript.EndNoteAppError as e:
+        document.message_box(ctx, frame, f"Could not open EndNote:\n{e}",
+                             box_type="warningbox")
+
+
 _HANDLERS = {
     "InsertCitation": _insert_citation,
     "EditCitation": _edit_citation,
@@ -243,4 +281,5 @@ _HANDLERS = {
     "Refresh": _refresh,
     "SetDocPrefs": _set_doc_prefs,
     "UnlinkCitations": _unlink_citations,
+    "OpenInEndNote": _open_in_endnote,
 }
