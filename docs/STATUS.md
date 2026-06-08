@@ -10,24 +10,23 @@ Open-in-EndNote — all with EndNote not required to be running.
 
 - Version **0.2.0**, tagged `v0.2.0`, pushed to `main`.
 - 75 passing pytest tests (backend + CSL engine, run outside LibreOffice).
-- Milestones M0–M4 complete; M5 (polish/distribution) nearly complete.
+- Milestones M0–M5 complete (M5 = polish/distribution).
 
-## The one open step (needs GitHub auth)
+## Release: published ✅
 
-The GitHub **Release** for v0.2.0 was not created (the machine had no `gh`
-auth). To publish the downloadable `.oxt`:
+The GitHub **Release** for v0.2.0 is live with the downloadable `.oxt`:
+<https://github.com/outwestai/libreoffice-endnote-cwyw/releases/tag/v0.2.0>
+(asset `endnote-cwyw-0.2.0.oxt`). Since `update/update.xml` points at this
+release asset URL, the in-app auto-update feed is functional.
+
+To cut a future release, bump `VERSION`, then:
 
 ```sh
-gh auth login --hostname github.com --web        # one-time
-python3 build.py                                  # produces dist/endnote-cwyw-0.2.0.oxt
-gh release create v0.2.0 dist/endnote-cwyw-0.2.0.oxt \
-    --title "EndNote CWYW 0.2.0" \
-    --notes-file docs/RELEASE_NOTES_0.2.0.md
+python3 build.py                                  # produces dist/endnote-cwyw-<VERSION>.oxt
+gh release create v<VERSION> dist/endnote-cwyw-<VERSION>.oxt \
+    --title "EndNote CWYW <VERSION>" \
+    --notes-file docs/RELEASE_NOTES_<VERSION>.md
 ```
-
-The tag `v0.2.0` already exists, and `update/update.xml` already points at
-the release asset URL, so once the release exists the in-app auto-update
-feed works.
 
 ## Dev setup on a new machine (macOS)
 
@@ -57,12 +56,11 @@ suite skips EndNote-dependent tests automatically if it's absent.
 
 ## What's next (ideas, none blocking)
 
-1. Create the v0.2.0 GitHub release (above).
-2. Live-test Open-in-EndNote and Edit Citation on real docs.
-3. Robustness: multi-citation clusters, footnote citations, `.docx` warnings.
-4. Cross-platform: Windows/Linux library paths and the (Mac-only)
+1. Live-test Open-in-EndNote and Edit Citation on real docs.
+2. Robustness: multi-citation clusters, footnote citations, `.docx` warnings.
+3. Cross-platform: Windows/Linux library paths and the (Mac-only)
    AppleScript backend needs a no-op/alternative elsewhere.
-5. Possibly rename the extension identifier from `io.github.olgadowns.*`
+4. Possibly rename the extension identifier from `io.github.olgadowns.*`
    (kept stable so far to preserve the upgrade path).
 
 ## Architecture quick reference
