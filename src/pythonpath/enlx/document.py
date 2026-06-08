@@ -58,19 +58,30 @@ def _write_mark(doc, text, cursor, name: str, styled: StyledText) -> None:
 
 def insert_styled(text, cursor, styled: StyledText, overwrite: bool) -> None:
     """Write StyledText runs at the cursor; on return the cursor selects the
-    inserted content. With overwrite=True the cursor's current selection is
-    replaced."""
+    inserted content (so a caller can wrap it in a ReferenceMark via
+    insertTextContent absorb=True). With overwrite=True the cursor's current
+    selection is replaced first.
+
+    Selection is rebuilt by character count (goLeft) rather than by
+    remembered range objects: an insertion-point range can drift in ways that
+    leave the rebuilt selection collapsed, which previously caused citations
+    to duplicate instead of replace.
+    """
     if overwrite and not cursor.isCollapsed():
         cursor.setString("")
-    start = text.createTextCursorByRange(cursor.getStart())
-    work = text.createTextCursorByRange(cursor.getStart())
+    cursor.collapseToEnd()
+    total = 0
     for span in styled.spans:
-        _apply_attrs(work, span.attrs)
-        text.insertString(work, span.text, False)
-        work.collapseToEnd()
-    _apply_attrs(work, None)
-    cursor.gotoRange(start.getStart(), False)
-    cursor.gotoRange(work.getEnd(), True)
+        if not span.text:
+            continue
+        _apply_attrs(cursor, span.attrs)
+        text.insertString(cursor, span.text, False)
+        total += len(span.text)
+    _apply_attrs(cursor, None)
+    # cursor is collapsed at the end of the inserted text; extend left over
+    # exactly what we inserted
+    if total:
+        cursor.goLeft(total, True)
 
 
 def _apply_attrs(cursor, attrs) -> None:
