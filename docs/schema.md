@@ -20,6 +20,9 @@ MyLibrary.enlx           # compressed library: a ZIP of the .Data contents
 Resolution strategy: given any of `.enl`, `.enlp`, `.Data`, or `.enlx`,
 locate `sdb/sdb.eni` and open that. Fall back to the `.enl` itself only if
 no `sdb.eni` exists (some Windows/newer libraries put `refs` in the .enl).
+Note: a macOS `.enl` stub verified here (12 KB, EndNote X9-era PHD library)
+contains only `enl_refs` + `sqlite_sequence` — when falling back to a .enl,
+probe for both `refs` and `enl_refs` table names.
 
 ## sdb.eni schema
 

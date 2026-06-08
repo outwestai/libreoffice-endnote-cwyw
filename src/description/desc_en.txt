@@ -1,0 +1,7 @@
+Cite While You Write for EndNote users in LibreOffice Writer.
+
+Insert citations from your EndNote library and format them live with CSL
+styles (APA, IEEE, Vancouver, Harvard, Chicago, and more). Reads your
+EndNote library directly — EndNote does not need to be running.
+
+Not affiliated with Clarivate. EndNote is a trademark of Clarivate.
