@@ -45,12 +45,24 @@ def add_control(dialog, kind: str, name: str, x: int, y: int,
 
 
 def run_dialog(ctx, dialog) -> int:
+    """Create the peer, run once, dispose. Use prepare_dialog + execute_dialog
+    when the same dialog must be shown repeatedly (e.g. validation loops)."""
+    prepare_dialog(ctx, dialog)
+    try:
+        return dialog.execute()
+    finally:
+        dialog.dispose()
+
+
+def prepare_dialog(ctx, dialog) -> None:
     toolkit = ctx.ServiceManager.createInstanceWithContext(
         "com.sun.star.awt.Toolkit", ctx)
     dialog.createPeer(toolkit, None)
-    result = dialog.execute()
-    dialog.dispose()
-    return result
+
+
+def execute_dialog(dialog) -> int:
+    """Run a prepared dialog without disposing (caller disposes)."""
+    return dialog.execute()
 
 
 class ActionListener(unohelper.Base, XActionListener):

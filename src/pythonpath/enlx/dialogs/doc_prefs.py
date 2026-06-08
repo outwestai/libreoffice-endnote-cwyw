@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from enlx.dialogs.common import (ActionListener, add_control, create_dialog,
-                                 run_dialog)
+                                 execute_dialog, prepare_dialog)
 from enlx.formatter import available_styles
 from enlx.log import get_logger
 
@@ -59,17 +59,21 @@ def show(ctx, frame, prefs: dict) -> dict | None:
 
     btn_browse.addActionListener(ActionListener(browse))
 
-    while True:
-        if run_dialog(ctx, dlg) != 1:
-            return None
-        lib_path = edit_lib.getText().strip()
-        if lib_path:
-            break
-        from enlx.document import message_box
-        message_box(ctx, frame,
-                    "Please choose your EndNote library (the .enl file, "
-                    ".enlp package, or .Data folder) — or paste its path "
-                    "into the field.", box_type="warningbox")
+    prepare_dialog(ctx, dlg)
+    try:
+        while True:
+            if execute_dialog(dlg) != 1:
+                return None
+            lib_path = edit_lib.getText().strip()
+            if lib_path:
+                break
+            from enlx.document import message_box
+            message_box(ctx, frame,
+                        "Please choose your EndNote library (the .enl file, "
+                        ".enlp package, or .Data folder) — or paste its path "
+                        "into the field.", box_type="warningbox")
+    finally:
+        dlg.dispose()
 
     pos = lst_style.getSelectedItemPos()
     chosen = styles[pos] if 0 <= pos < len(styles) else styles[0]
