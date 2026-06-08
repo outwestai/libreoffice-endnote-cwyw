@@ -1,0 +1,76 @@
+"""Document Preferences dialog: EndNote library path + citation style."""
+from __future__ import annotations
+
+from pathlib import Path
+
+from enlx.dialogs.common import (ActionListener, add_control, create_dialog,
+                                 run_dialog)
+from enlx.formatter import available_styles
+from enlx.log import get_logger
+
+log = get_logger()
+
+
+def show(ctx, frame, prefs: dict) -> dict | None:
+    """Returns updated prefs, or None on cancel."""
+    styles = available_styles()
+    dlg = create_dialog(ctx, "EndNote CWYW — Document Preferences", 280, 150)
+
+    add_control(dlg, "label", "lblLib", 10, 8, 260, 10,
+                Label="EndNote library (.enl / .enlp / .Data folder):")
+    edit_lib = add_control(dlg, "edit", "edtLib", 10, 20, 215, 14,
+                           Text=prefs.get("libraryPath", ""))
+    btn_browse = add_control(dlg, "button", "btnBrowse", 230, 20, 40, 14,
+                             Label="Browse…")
+
+    add_control(dlg, "label", "lblStyle", 10, 42, 260, 10,
+                Label="Citation style:")
+    lst_style = add_control(dlg, "list", "lstStyle", 10, 54, 260, 64,
+                            Dropdown=False)
+    titles = tuple(s["title"] for s in styles)
+    lst_style.getModel().StringItemList = titles
+    current = prefs.get("styleId", "")
+    sel = 0
+    for i, s in enumerate(styles):
+        if current and (s["id"] == current or Path(s["path"]).stem == current):
+            sel = i
+            break
+    lst_style.selectItemPos(sel, True)
+
+    add_control(dlg, "button", "btnOK", 160, 128, 50, 14,
+                Label="OK", DefaultButton=True, PushButtonType=1)
+    add_control(dlg, "button", "btnCancel", 218, 128, 52, 14,
+                Label="Cancel", PushButtonType=2)
+
+    def browse(_event):
+        path = _pick_library(ctx)
+        if path:
+            edit_lib.setText(path)
+
+    btn_browse.addActionListener(ActionListener(browse))
+
+    if run_dialog(ctx, dlg) != 1:
+        return None
+
+    pos = lst_style.getSelectedItemPos()
+    chosen = styles[pos] if 0 <= pos < len(styles) else styles[0]
+    out = dict(prefs)
+    out["libraryPath"] = edit_lib.getText().strip()
+    out["styleId"] = Path(chosen["path"]).stem
+    return out
+
+
+def _pick_library(ctx) -> str | None:
+    import uno
+    picker = ctx.ServiceManager.createInstanceWithContext(
+        "com.sun.star.ui.dialogs.FilePicker", ctx)
+    picker.appendFilter("EndNote libraries (*.enl;*.enlp;*.enlx)",
+                        "*.enl;*.enlp;*.enlx")
+    picker.appendFilter("All files (*.*)", "*.*")
+    if picker.execute() != 1:
+        return None
+    files = picker.getSelectedFiles()
+    if not files:
+        return None
+    url = files[0]
+    return str(uno.fileUrlToSystemPath(url))
