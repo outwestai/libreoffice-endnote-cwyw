@@ -109,10 +109,12 @@ def _insert_citation(ctx, frame):
     cites = citation_picker.show(ctx, frame, lib)
     if not cites:
         return
-    from enlx.csl_engine.output import StyledText
     cluster = marks.make_cluster(cites, formatted="")
-    # placeholder text; refresh renders the real citation immediately after
-    document.insert_citation_mark(doc, cluster, StyledText.plain("(…)"))
+    # render this cluster on its own so the inserted text is correct
+    # immediately; the follow-up refresh fixes cross-document concerns
+    # (disambiguation, numbering, bibliography)
+    styled = refresh.render_one(cites, p)
+    document.insert_citation_mark(doc, cluster, styled)
     refresh.refresh(doc, p)
 
 

@@ -13,6 +13,26 @@ from enlx.log import get_logger
 log = get_logger()
 
 
+def render_one(cites: list[dict], prefs: dict):
+    """Render a single citation cluster in isolation (for immediate display
+    on insert; the subsequent full refresh handles disambiguation etc.)."""
+    from enlx.csl_engine.output import StyledText
+    items = {ci["id"]: ci["itemData"] for ci in cites
+             if ci.get("id") and ci.get("itemData")}
+    cluster = Cluster(cites=[Cite(
+        item_id=ci.get("id", ""),
+        locator=ci.get("locator", ""),
+        label=ci.get("label", "page"),
+        prefix=ci.get("prefix", ""),
+        suffix=ci.get("suffix", ""),
+        suppress_author=bool(ci.get("suppress-author")),
+    ) for ci in cites])
+    proc = make_processor(prefs.get("styleId") or "apa",
+                          prefs.get("locale", "en-US"))
+    result = proc.process([cluster], items)
+    return result.clusters[0] if result.clusters else StyledText.plain("(?)")
+
+
 def refresh(doc, prefs: dict) -> dict:
     """Returns {"clusters": n, "changed": n, "bibliography": bool}."""
     mark_objs = document.all_citation_marks(doc)

@@ -37,8 +37,13 @@ def rewrite_mark(doc, mark, cluster: dict, styled: StyledText) -> None:
     the only technique that reliably keeps a mark wrapping new text)."""
     anchor = mark.getAnchor()
     text = anchor.getText()
-    cursor = text.createTextCursorByRange(anchor)
-    # removing the mark leaves its (selected) text in place
+    # Explicitly span the whole marked range. createTextCursorByRange(anchor)
+    # can yield a cursor collapsed at the anchor's end for a ReferenceMark,
+    # which would make the rewrite append after the old text instead of
+    # replacing it.
+    cursor = text.createTextCursorByRange(anchor.getStart())
+    cursor.gotoRange(anchor.getEnd(), True)
+    # removing the mark leaves its (still-selected) text in place
     text.removeTextContent(mark)
     _write_mark(doc, text, cursor, marks.encode(cluster), styled)
 
