@@ -62,8 +62,12 @@ def show(ctx, frame, prefs: dict) -> dict | None:
 
 def _pick_library(ctx) -> str | None:
     import uno
+    # OfficeFilePicker = LibreOffice's in-process dialog. The native macOS
+    # NSOpenPanel (plain FilePicker service) can hang the soffice process
+    # ("Open and Save Panel Service not responding"), and it also hides
+    # .enlp/.enlx packages. The office dialog has neither problem.
     picker = ctx.ServiceManager.createInstanceWithContext(
-        "com.sun.star.ui.dialogs.FilePicker", ctx)
+        "com.sun.star.ui.dialogs.OfficeFilePicker", ctx)
     picker.appendFilter("EndNote libraries (*.enl;*.enlp;*.enlx)",
                         "*.enl;*.enlp;*.enlx")
     picker.appendFilter("All files (*.*)", "*.*")
